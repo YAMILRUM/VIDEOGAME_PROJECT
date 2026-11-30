@@ -1,4 +1,5 @@
 #include "Juego.h"
+#include "Audio.h"
 #include "raylib.h"
 #include "raymath.h"
 #include <algorithm>
@@ -84,6 +85,9 @@ void Juego::Ejecutar() {
     enum class Pantalla { Menu, Mapas, Controles, Jugando, Pausa };
     Pantalla pantalla = Pantalla::Menu;
     bool salir = false;
+    Audio::Pista pistaMapa = Audio::Pista::Puebla2077;
+    {
+    Audio audio;
     float cuentaRegresiva = 3.75f;
     // Cuenta regresiva reiniciada al comenzar cada ronda.
 
@@ -107,6 +111,10 @@ void Juego::Ejecutar() {
         } else if (pantalla == Pantalla::Pausa && IsKeyPressed(KEY_ESCAPE)) {
             pantalla = Pantalla::Jugando;
         }
+
+        if (IsKeyPressed(KEY_M)) audio.AlternarSilencio();
+        audio.Actualizar((pantalla == Pantalla::Jugando || pantalla == Pantalla::Pausa)
+                         ? pistaMapa : Audio::Pista::Menu, pantalla == Pantalla::Pausa);
 
         if (pantalla == Pantalla::Jugando && IsKeyPressed(KEY_R)) {
             Reiniciar();
@@ -292,16 +300,19 @@ void Juego::Ejecutar() {
                 DrawText("SELECCIONA EL MAPA", 465, 225, 28, WHITE);
                 if (boton({85, 310, 350, 90}, "PUEBLA 2077")) {
                     CargarMapa(TipoMapa::Industrial);
+                    pistaMapa = Audio::Pista::Puebla2077;
                     cuentaRegresiva = 3.75f;
                     pantalla = Pantalla::Jugando;
                 }
                 if (boton({465, 310, 350, 90}, "PUEBLA 1400")) {
                     CargarMapa(TipoMapa::Jungla);
+                    pistaMapa = Audio::Pista::Puebla1400;
                     cuentaRegresiva = 3.75f;
                     pantalla = Pantalla::Jugando;
                 }
                 if (boton({845, 310, 350, 90}, "CANCUN 2026")) {
                     CargarMapa(TipoMapa::Playa);
+                    pistaMapa = Audio::Pista::Cancun2026;
                     cuentaRegresiva = 3.75f;
                     pantalla = Pantalla::Jugando;
                 }
@@ -321,8 +332,10 @@ void Juego::Ejecutar() {
                 }
             }
         }
+        DrawText(audio.EstaSilenciado() ? "M: activar musica" : "M: silenciar musica", 20, 690, 16, WHITE);
         EndDrawing();
     }
+    } // Audio se libera antes de cerrar la ventana.
     Jugador::LiberarSprites();
     CloseWindow();
 }

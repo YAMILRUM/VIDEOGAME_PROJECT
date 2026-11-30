@@ -134,15 +134,38 @@ void Nivel::Dibujar(float camaraX) {
             DrawEllipse((int)x,390,160,22,ColorRGB(80,139,142));
             DrawEllipse((int)x+50,382,70,26,ColorRGB(91,151,145));
         }
-        // Hoteles con balcones, en la franja turistica del fondo.
+        // Resorts escalonados, terrazas y cristal al atardecer.
         for(int i=0;i<12;i++) {
             float x=40+i*210+d*.48f, h=110+(i*73)%125, y=420-h;
-            DrawRectangleGradientH((int)x,(int)y,155,(int)h,ColorRGB(246,208,181),ColorRGB(180,143,156));
+            if(x+185<camaraX-750 || x>camaraX+750) continue;
+            DrawRectangleGradientH((int)x,(int)y,155,(int)h,ColorRGB(255,222,192),ColorRGB(158,117,146));
             DrawRectangleRec({x+12,y-12,131,12},ColorRGB(246,227,197));
+            DrawRectangleRec({x+25,y-27,105,15},ColorRGB(208,169,158));
+            DrawRectangleRec({x+30,y-29,95,3},ColorRGB(255,233,195));
             for(float yy=y+18;yy<405;yy+=24) {
-                for(int j=0;j<5;j++) DrawRectangleRec({x+9+j*29.f,yy,19,13},ColorRGB(83,146,166));
+                for(int j=0;j<5;j++) {
+                    float xx=x+9+j*29.f;
+                    DrawRectangleRec({xx,yy,19,13},ColorRGB(58,109,139));
+                    DrawLineEx({xx+2,yy+10},{xx+12,yy+1},1,ColorRGB(170,216,213));
+                    DrawRectangleRec({xx,yy+10,19,3},ColorRGB(123,186,190));
+                }
                 DrawRectangleRec({x-3,yy+14,161,3},ColorRGB(255,232,202));
             }
+            DrawRectangleRec({x-12,414,179,6},ColorRGB(240,199,170));
+            DrawEllipse((int)x+70,425,78,9,ColorRGB(241,217,184));
+            DrawEllipse((int)x+70,424,66,6,ColorRGB(83,197,204));
+        }
+        // Reflejo solar fragmentado por las olas.
+        for(int k=0;k<23;k++) {
+            float y=398+k*8.f, w=20+k*5.f+12*sinf(t*1.7f+k);
+            DrawLineEx({sun-w+12*sinf(k+t),y},{sun+w,y},2,ColorRGB(255,220,157,75));
+        }
+        // Veleros lejanos, sin interaccion.
+        for(int i=0;i<7;i++) {
+            float x=300+i*930+d*.35f+25*sinf(t*.15f+i), y=447+i%3*22+2*sinf(t+i);
+            DrawLineEx({x-25,y},{x+25,y},5,ColorRGB(104,75,89));
+            DrawTriangle({x,y-44},{x-22,y-4},{x,y-4},ColorRGB(255,230,198));
+            DrawTriangle({x+3,y-34},{x+3,y-4},{x+19,y-4},ColorRGB(220,181,169));
         }
         // Olas y reflejos, sin colision.
         for(int k=0;k<7;k++) for(int i=-2;i<80;i++) {
@@ -155,13 +178,49 @@ void Nivel::Dibujar(float camaraX) {
             DrawLineEx({x-12,y-5},{x,y},2,ColorRGB(75,78,108));
             DrawLineEx({x,y},{x+12,y-5},2,ColorRGB(75,78,108));
         }
-        // Barco turistico, silueta decorativa detras de la cubierta jugable.
-        DrawRectangleRec({3350,545,900,55},ColorRGB(108,62,47));
-        DrawTriangle({3350,545},{3450,545},{3450,600},ColorRGB(108,62,47));
+        // Muelle: pilotes y riostras debajo de la superficie.
+        for(float x=2420;x<3170;x+=90) {
+            DrawRectangleGradientH((int)x,605,18,115,ColorRGB(83,53,48),ColorRGB(163,104,65));
+            DrawLineEx({x+8,615},{x+65,685},5,ColorRGB(109,70,50));
+        }
+        // Galeon turistico con casco, molduras, portillos y velamen.
+        DrawRectangleGradientV(3350,545,900,55,ColorRGB(159,94,53),ColorRGB(73,43,43));
+        DrawRectangleRec({3350,551,900,4},ColorRGB(233,173,91));
+        DrawRectangleRec({3350,586,900,4},ColorRGB(214,143,76));
+        for(int i=0;i<12;i++) {
+            float x=3400+i*69.f;
+            DrawCircleV({x,572},10,ColorRGB(215,155,80));
+            DrawCircleV({x,572},7,ColorRGB(56,64,75));
+            DrawCircleV({x-2,570},2,ColorRGB(174,205,203));
+        }
         for(int i=0;i<3;i++) {
             float x=3500+i*270.f;
             DrawLineEx({x,540},{x,235},9,ColorRGB(103,66,53));
-            DrawTriangle({x+8,250},{x+8,420},{x+125,420},ColorRGB(255,228,185));
+            DrawLineEx({x-75,265},{x+90,265},5,ColorRGB(120,78,51));
+            DrawTriangle({x-70,270},{x+85,270},{x+65,400},ColorRGB(249,222,177));
+            DrawTriangle({x-70,270},{x+65,400},{x-55,400},ColorRGB(224,183,142));
+            DrawLineEx({x-55,400},{x+65,400},3,ColorRGB(151,106,79));
+            DrawLineEx({x,235},{x-95,540},2,ColorRGB(116,81,67,150));
+            DrawLineEx({x,235},{x+100,540},2,ColorRGB(116,81,67,150));
+            DrawTriangle({x,235},{x+48,245+4*sinf(t*2+i)},{x,256},ColorRGB(167,65,67));
+        }
+        // Sombrillas y tumbonas de fondo, sin cajas de colision.
+        for(int i=0;i<8;i++) {
+            float x=320+i*235.f, y=575;
+            Color tela=i%2?ColorRGB(238,133,91):ColorRGB(80,168,179);
+            DrawLineEx({x,y},{x,y-65},3,ColorRGB(155,114,82));
+            DrawTriangle({x-44,y-49},{x,y-80},{x+44,y-49},tela);
+            DrawTriangle({x-12,y-49},{x,y-80},{x+12,y-49},ColorRGB(255,226,186));
+            DrawLineEx({x+25,y-5},{x+66,y-5},5,ColorRGB(235,210,174));
+        }
+        // Bahia final: bruma y siluetas lejanas, no son trampas.
+        for(int i=0;i<5;i++) {
+            float x=5500+i*190.f;
+            DrawEllipse((int)x,450+i%2*18,110,12,ColorRGB(64,94,131,90));
+            for(int j=0;j<9;j++) {
+                float y=480-j*8.f;
+                DrawCircleV({x+18*sinf(j*.35f+t*.5f+i),y},12-j*.9f,ColorRGB(83,74,119,65));
+            }
         }
         // Palmeras curvas y hojas animadas, siempre decorativas.
         for(int i=0;i<19;i++) {
@@ -203,6 +262,22 @@ void Nivel::Dibujar(float camaraX) {
             } else {
                 for(float x=p.x+12;x<p.x+p.width-8;x+=31) DrawEllipse((int)x,(int)(p.y+12),4,2,ColorRGB(190,144,91));
                 if(p.height>60) DrawRectangleRec({p.x,p.y+35,p.width,p.height-35},ColorRGB(195,147,91));
+            }
+        }
+        // Detalles confinados al interior de las plataformas.
+        for(const Rectangle& p:plataformas) {
+            if(p.x==4260 || p.x==5310 || p.height<60) continue;
+            if(p.x+p.width<camaraX-750 || p.x>camaraX+750) continue;
+            bool madera=(p.x>=2200&&p.x<4450)||p.height==60;
+            for(float x=p.x+12;x+12<p.x+p.width;x+=28) {
+                if(x<camaraX-750 || x>camaraX+750) continue;
+                if(madera) {
+                    DrawLineEx({x,p.y+23},{x+12,p.y+23},1,ColorRGB(205,147,92));
+                    DrawLineEx({x,p.y+40},{x+9,p.y+40},1,ColorRGB(111,72,48));
+                } else {
+                    DrawEllipse((int)x,(int)p.y+43+(int)x%19,3,1,ColorRGB(236,190,125));
+                    DrawEllipse((int)x+5,(int)p.y+70+(int)x%23,5,2,ColorRGB(169,121,82));
+                }
             }
         }
         return;
