@@ -198,13 +198,13 @@ void Juego::Ejecutar() {
             if (!carrera.EstaTerminada()) {
                 Rectangle r1 = jugador1.ObtenerRectangulo();
                 Rectangle r2 = jugador2.ObtenerRectangulo();
-                for (const Obstaculo& obstaculo : obstaculos) {
+                for (const Objeto& obstaculo : obstaculos) {
                     if (obstaculo.Colisiona(r1)) { carrera.EliminarJugador(1); break; }
                     if (obstaculo.Colisiona(r2)) { carrera.EliminarJugador(2); break; }
                 }
             }
             if (!carrera.EstaTerminada()) {
-                for (const Sierra& sierra : sierras) {
+                for (const Objeto& sierra : sierras) {
                     if (sierra.Colisiona(jugador1.ObtenerRectangulo())) { carrera.EliminarJugador(1); break; }
                     if (sierra.Colisiona(jugador2.ObtenerRectangulo())) { carrera.EliminarJugador(2); break; }
                 }
@@ -212,13 +212,13 @@ void Juego::Ejecutar() {
         }
 
         if (pantalla == Pantalla::Jugando && cuentaRegresiva <= 0.0f && !seReinicio && !carrera.EstaTerminada()) {
-            for (const auto& trampa : trampasJungla) {
+            for (const Objeto& trampa : trampasJungla) {
                 if (trampa.Colisiona(jugador1.ObtenerRectangulo())) { carrera.EliminarJugador(1); break; }
                 if (trampa.Colisiona(jugador2.ObtenerRectangulo())) { carrera.EliminarJugador(2); break; }
             }
         }
         if (pantalla == Pantalla::Jugando && cuentaRegresiva <= 0.0f && !seReinicio && !carrera.EstaTerminada()) {
-            for (const auto& trampa : trampasPlaya) {
+            for (const Objeto& trampa : trampasPlaya) {
                 if (trampa.Colisiona(jugador1.ObtenerRectangulo())) { carrera.EliminarJugador(1); break; }
                 if (trampa.Colisiona(jugador2.ObtenerRectangulo())) { carrera.EliminarJugador(2); break; }
             }
@@ -254,10 +254,14 @@ void Juego::Ejecutar() {
             DrawLineEx({punto.x - 6.0f, punto.y + 12.0f},
                        {punto.x + 6.0f, punto.y + 12.0f}, 2.0f, GOLD);
         }
-        for (const Obstaculo& obstaculo : obstaculos) obstaculo.Dibujar();
-        for (const Sierra& sierra : sierras) sierra.Dibujar();
-        for (const auto& trampa : trampasJungla) trampa.Dibujar();
-        for (const auto& trampa : trampasPlaya) trampa.Dibujar();
+        // Polimorfismo: referencias a la clase base, sin copiar los objetos.
+        const auto dibujarObjetos = [](const auto& grupo) {
+            for (const Objeto& objeto : grupo) objeto.Dibujar();
+        };
+        dibujarObjetos(obstaculos);
+        dibujarObjetos(sierras);
+        dibujarObjetos(trampasJungla);
+        dibujarObjetos(trampasPlaya);
         Rectangle r1 = jugador1.ObtenerRectangulo();
         Rectangle r2 = jugador2.ObtenerRectangulo();
         gancho1.Dibujar({r1.x+r1.width/2,r1.y+r1.height/2});

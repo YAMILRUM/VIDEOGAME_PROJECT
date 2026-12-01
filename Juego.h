@@ -13,7 +13,7 @@
 class Juego {
 private:
     Jugador jugador1{100,300,GREEN,KEY_A,KEY_D,KEY_W,KEY_LEFT_SHIFT,KEY_S};
-    Jugador jugador2{200,300,RED,KEY_J,KEY_K,KEY_I,KEY_RIGHT_SHIFT,KEY_M};
+    Jugador jugador2{200,300,RED,KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_RIGHT_SHIFT,KEY_DOWN};
     Nivel nivel;
     void CargarMapa(TipoMapa tipo);
     Carrera carrera;
